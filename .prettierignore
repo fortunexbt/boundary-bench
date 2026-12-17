@@ -4,3 +4,5 @@ dist/
 dist-site/
 node_modules/
 output/
+# The sandbag-free block at the top is shared byte-for-byte across repos.
+AGENTS.md
