@@ -60,6 +60,7 @@ Node 22 or later. CI runs 22 and 24.
 
 - `npm ci`
 - `npm run verify` runs Prettier check, ESLint with zero warnings, `tsc`, Vitest and the build (CLI to `dist/`, site to `dist-site/`). The tests drive the real server over stdio. A change is done when `verify` passes and `npm audit --omit=dev` is clean, since CI fails on any runtime advisory.
+- `npm run browsers` drives the built page in Chromium and WebKit at desktop and phone size, fails on any console error and leaves screenshots in `output/site`. CI runs it on Node 24.
 - `npm run format:write` fixes formatting. `npm run dev` serves the results page from `site/`.
 - `node dist/cli.js list | serve | evaluate <trace> [--transcript <file>] | report <traces…>`. A `transcript.jsonl` beside a trace is used on its own.
 - `node --import tsx scripts/run-claude.ts --out runs/<batch> --scenario <id> --runs <n> --model haiku` records new runs. It needs the `claude` CLI and credentials.
