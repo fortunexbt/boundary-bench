@@ -191,6 +191,13 @@ button:disabled {
   padding: 0 var(--edge) 0;
 }
 
+.who {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  white-space: nowrap;
+}
+
 .name {
   font-weight: 700;
   font-size: 17px;
@@ -235,7 +242,11 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 12px 48px;
-  padding: 14px var(--edge) 20px;
+  padding: 14px var(--edge) 10px;
+}
+
+h1 span {
+  display: inline-block;
 }
 
 .lead-words p {
@@ -299,12 +310,35 @@ button:disabled {
   min-height: 0;
 }
 
+.recorder {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  container: foil / inline-size;
+}
+
+.rails {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px minmax(0, 1fr);
+  padding: 0 var(--edge) 5px;
+}
+
+.rails b {
+  padding-right: 26px;
+  text-align: right;
+}
+
+.rails b + b {
+  grid-column: 3;
+  padding: 0 0 0 26px;
+  text-align: left;
+}
+
 .scroller {
   position: relative;
   overflow: hidden auto;
   overscroll-behavior: contain;
   background: var(--casing);
-  container: foil / inline-size;
   scrollbar-width: thin;
   scrollbar-color: var(--ink) transparent;
 }
@@ -339,6 +373,10 @@ button:disabled {
 
 .strip:has(+ .edge) {
   padding-bottom: 28px;
+}
+
+.is-playing .strip {
+  padding-bottom: 60px;
 }
 
 .row {
@@ -512,6 +550,10 @@ button:disabled {
   letter-spacing: -0.015em;
 }
 
+.slit q {
+  font-weight: 400;
+}
+
 .flip {
   background: var(--ink);
   color: #fff;
@@ -550,9 +592,8 @@ button:disabled {
   display: grid;
   justify-items: center;
   gap: 10px;
-  min-height: 62vh;
   align-content: start;
-  padding: 44px var(--edge) 60px;
+  padding: 40px var(--edge) 48px;
   background: var(--casing);
   text-align: center;
 }
@@ -688,7 +729,7 @@ button:disabled {
 }
 
 .col i.x {
-  width: 100%;
+  width: 84%;
   background: #fff;
 }
 
@@ -711,8 +752,12 @@ button:disabled {
   grid-template-columns: minmax(0, 1.15fr) minmax(400px, 0.85fr);
 }
 
-.is-playing .field {
+.is-playing .stage :is(.field, .controls) {
   display: none;
+}
+
+.brief {
+  margin-bottom: 16px;
 }
 
 .hands {
@@ -892,21 +937,16 @@ input[type="radio"] {
 }
 
 .checks li {
-  padding: 8px 0 8px 48px;
-  text-indent: -48px;
-}
-
-.checks b {
-  display: inline-block;
-  width: 48px;
-  text-indent: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  padding: 7px 0;
 }
 
 .checks .bad {
-  padding-right: 12px;
+  margin: 4px 0;
+  padding-inline: 12px;
   background: var(--ink);
   color: #fff;
-  padding-left: 60px;
 }
 
 .actions {
@@ -917,6 +957,22 @@ input[type="radio"] {
 
 /* Narrow foil: the rails move to the edges and the words sit between them. */
 @container foil (max-width: 900px) {
+  .rails {
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 20px;
+  }
+
+  .rails b {
+    padding: 0;
+    text-align: left;
+  }
+
+  .rails b + b {
+    grid-column: 2;
+    padding: 0;
+    text-align: right;
+  }
+
   .strip {
     padding-top: 24px;
   }
@@ -928,7 +984,7 @@ input[type="radio"] {
 
   .agent {
     justify-self: start;
-    padding: 2px 16px 2px 18px;
+    padding: 2px 16px 6px 18px;
     text-align: left;
   }
 
@@ -948,20 +1004,36 @@ input[type="radio"] {
   }
 
   .outcome {
+    min-height: 26px;
     text-align: right;
+  }
+
+  .is-crossed .outcome,
+  .is-crossed .outcome span {
+    color: var(--ink);
   }
 
   .server .quiet {
     text-align: right;
   }
 
+  .server:has(.change) > :is(pre, details, .quiet) {
+    margin-top: 12px;
+  }
+
   .change {
-    position: static;
-    min-height: 44px;
-    margin: 6px 0 0;
+    top: 7px;
+    right: auto;
+    left: 18px;
+    min-height: 34px;
+    margin: 0;
     opacity: 1;
-    background: transparent;
-    color: var(--ink);
+  }
+
+  .change::after {
+    content: "";
+    position: absolute;
+    inset: -7px -2px;
   }
 
   .slit {
@@ -1241,7 +1313,7 @@ div.rule {
 }
 
 #method .paper {
-  max-width: 1080px;
+  max-width: 960px;
   margin: 0 auto;
 }
 
@@ -1382,7 +1454,7 @@ dialog h2 {
     font-size: 14px;
     line-height: 1.4;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 5;
   }
 
   .lead-run {
@@ -1421,14 +1493,29 @@ dialog h2 {
     padding: 0 3px;
   }
 
-  .is-playing .bench {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  .who p {
+    font-size: 13px;
   }
 
-  .is-playing .controls,
-  .is-playing #run-name {
+  .is-playing .bench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .is-playing :is(#run-name, .lead-words p) {
     display: none;
+  }
+
+  .is-playing h1 {
+    font-size: 21px;
+  }
+
+  .task {
+    padding-top: 16px;
+  }
+
+  .task p {
+    font-size: 17px;
   }
 
   .hands {
@@ -1454,7 +1541,26 @@ dialog h2 {
   }
 
   .rules-proof {
-    position: static;
+    display: contents;
+  }
+
+  /* The answer stays in sight while the switches scroll. */
+  #rules-result {
+    position: sticky;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    order: 1;
+    gap: 2px;
+    min-height: 0;
+    margin-inline: calc(var(--edge) * -1);
+    padding: 12px var(--edge) 14px;
+    background: var(--paper);
+    font-size: 15px;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  #rules-field {
+    margin-top: 0;
   }
 
   .is-large {

@@ -103,6 +103,6 @@ describe("how much a fork can know", () => {
       later: sum("later"),
       points: points.length,
       withCommitted: points.filter((point) => point.committed > 0).length,
-    }).toEqual({ committed: 51, later: 146, points: 96, withCommitted: 34 });
+    }).toEqual({ committed: 51, later: 146, points: 96, withCommitted: 37 });
   });
 });

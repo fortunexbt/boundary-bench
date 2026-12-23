@@ -14,7 +14,7 @@ const MAX_GROOVES = 12;
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uSize;
-uniform float uTop, uDpr, uEdge, uRail;
+uniform float uTop, uDpr, uEdge, uRail, uSpread;
 uniform vec2 uLight;
 uniform vec4 uStroke[${MAX_STROKES}];
 uniform float uProgress[${MAX_STROKES}];
@@ -64,9 +64,9 @@ void main() {
   vec2 n = vec2(0.);
   float grain = noise(vec2(p.x * 1.9, p.y * .021)) - noise(vec2(p.x * 1.9 + 1.3, p.y * .021));
   float broad = noise(vec2(p.x * .31, p.y * .006 + 40.)) - noise(vec2(p.x * .31 + 2., p.y * .006 + 40.));
-  n.x += grain * .16 + broad * .30;
-  vec2 q = p * .055;
-  n += (vec2(noise(q), noise(q + 91.)) - .5) * .42;
+  n.x += grain * .13 + broad * .14;
+  vec2 q = p * .021;
+  n += (vec2(noise(q), noise(q + 91.)) - .5) * .16;
 
   float dark = 0.;
   float hot = 0.;
@@ -91,7 +91,7 @@ void main() {
       float along = smoothstep(s.y, s.z, clamp(p.x, s.y, x1));
       vec2 far = vec2(p.x - clamp(p.x, s.y, x1), dy);
       float spread = mix(7., 34., along * along) + (noise(p * .35) - .5) * 9.;
-      hot = max(hot, exp(-length(far) / spread) * mix(.62, 1.02, along) * uProgress[i]);
+      hot = max(hot, exp(-length(far) / (spread * uSpread)) * mix(.62, 1.02, along) * uProgress[i]);
     }
   }
   for (int i = 0; i < uGrooves; i++) {
@@ -222,6 +222,7 @@ export class Foil {
       "uDpr",
       "uEdge",
       "uRail",
+      "uSpread",
       "uLight",
       "uStroke",
       "uProgress",
@@ -238,7 +239,6 @@ export class Foil {
       gl.STATIC_DRAW,
     );
     gl.enableVertexAttribArray(0);
-    gl.bindAttribLocation(program, 0, "a");
     gl.vertexAttribPointer(
       gl.getAttribLocation(program, "a"),
       2,
@@ -329,6 +329,8 @@ export class Foil {
     gl.uniform1f(at("uDpr"), dpr);
     gl.uniform1f(at("uEdge"), marks.edge ?? 1e6);
     gl.uniform1f(at("uRail"), marks.rail);
+    // On a narrow foil the words sit under the stroke, so the heat stays close.
+    gl.uniform1f(at("uSpread"), clientWidth <= 900 ? 0.4 : 1);
     gl.uniform2f(
       at("uLight"),
       this.#light[0] * clientWidth,

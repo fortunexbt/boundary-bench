@@ -7,7 +7,7 @@ import { loadBatch } from "./site/runs.js";
 import { scenarioListHtml, setupHtml } from "./site/setup.js";
 import { stripHtml } from "./site/strip.js";
 import { FIRST_RUN, viewOf } from "./site/view.js";
-import { account, headline, runName } from "./site/words.js";
+import { account, headline, headlineHtml, runName } from "./site/words.js";
 
 const batch = await loadBatch(import.meta.dirname);
 const first = batch.runs.find((run) => run.id === FIRST_RUN)!;
@@ -18,7 +18,7 @@ const view = viewOf(first, scenario);
 const PRERENDERED: Record<string, string> = {
   account: account(view, batch.runs),
   field: fieldHtml(batch.runs, FIRST_RUN),
-  headline: headline(view),
+  headline: headlineHtml(headline(view)),
   method: methodHtml(batch),
   "run-name": runName(view, batch.runs),
   "scenario-list": scenarioListHtml(scenario.id, batch.tallies),

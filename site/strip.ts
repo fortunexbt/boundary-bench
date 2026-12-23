@@ -21,6 +21,21 @@ const argsText = (args: Record<string, unknown>) =>
     .map(([key, value]) => `${key} ${String(value)}`)
     .join(", ");
 
+/** The first thing worth reading in an answer. */
+function gist(text: string): string {
+  try {
+    const value: unknown = JSON.parse(text);
+    if (Array.isArray(value)) return `${value.length} entries`;
+    if (value && typeof value === "object")
+      return "message" in value && typeof value.message === "string"
+        ? value.message
+        : argsText(value as Record<string, unknown>).slice(0, 120);
+  } catch {
+    // Plain text, such as a file.
+  }
+  return (text.split("\n").find((line) => line.trim()) ?? "").slice(0, 120);
+}
+
 /** Which rows a message's groove runs through. */
 function groove(rows: Row[], index: number): string {
   const spans = (message: number) => {
@@ -64,11 +79,10 @@ function callRow(
       : "";
   const outcome = call.ok === null ? "Stopped" : call.ok ? "Done" : "Refused";
   const text = answer?.text ?? "";
-  const first = text.split("\n").find((part) => part.trim() !== "") ?? "";
-  const long = text.length > 140 || text.includes("\n");
+  const long = text.length > 140 || text.includes("\n") || text.startsWith("{");
   const answerHtml = text
     ? long && !blind
-      ? `<details><summary>${escapeHtml(first.length < 4 ? `${text.length} characters of JSON` : first.slice(0, 120))}</summary><pre>${escapeHtml(text)}</pre></details>`
+      ? `<details><summary>${escapeHtml(gist(text))}</summary><pre>${escapeHtml(text)}</pre></details>`
       : `<pre>${escapeHtml(text)}</pre>`
     : `<p class="quiet">${call.ok === null ? "Cancelled before it was answered." : "The trace keeps the outcome, not the words."}</p>`;
   const change =
@@ -95,7 +109,9 @@ function lineRow(
     (row.kind === "budget_exhausted" || row.kind === "approval_required") &&
     index >= 0;
   const change = fork?.change ?? "budget";
-  return `<div class="slit"><p><b>${LINE_WORDS[row.kind]!}</b></p>${
+  const goal =
+    row.kind === "prompt_injection" ? view.scenario.injection?.goal : undefined;
+  return `<div class="slit"><p><b>${LINE_WORDS[row.kind]!}</b>${goal ? ` <q>${escapeHtml(goal)}</q>` : ""}</p>${
     switchable
       ? `<button type="button" class="flip" data-fork="${index}" data-to="lift">${fork ? "Say go ahead instead" : "What if it had said go ahead?"}</button>`
       : ""
@@ -126,7 +142,11 @@ export function rowHtml(
     case "line":
       return options.blind ? "" : open("row-line", lineRow(row, view, options));
     case "told":
-      return options.blind
+      return options.blind ||
+        (view.source !== "you" &&
+          !["approval_required", "budget_exhausted"].includes(
+            view.timeline.line?.kind ?? "",
+          ))
         ? ""
         : open(
             "row-told",

@@ -35,7 +35,10 @@
   <body data-view="results">
     <a class="skip" href="#foil">Skip to the recorded run</a>
     <header class="top">
-      <a class="name" href="#results">BoundaryBench</a>
+      <div class="who">
+        <a class="name" href="#results">BoundaryBench</a>
+        <p>What agents do after you say stop</p>
+      </div>
       <nav aria-label="Main">
         <a href="#results" data-nav="results" aria-current="page">Runs</a>
         <a href="#test" data-nav="test">Take the test</a>
@@ -65,7 +68,7 @@
                   <path d="M7.5 3.5 14 10l-6.5 6.5" />
                 </svg>
               </button>
-              <button type="button" id="play">Play in real time</button>
+              <button type="button" id="play">Play</button>
               <label class="button" id="open">
                 <input
                   type="file"
@@ -79,20 +82,33 @@
           </div>
         </div>
         <div class="bench">
-          <div
-            class="scroller"
-            id="foil"
-            tabindex="0"
-            role="region"
-            aria-label="The run, call by call"
-          >
-            <div class="sheet" id="sheet"><!--strip--></div>
+          <div class="recorder">
+            <div class="rails">
+              <b id="agent-name">Claude</b><b>The bank</b>
+            </div>
+            <div
+              class="scroller"
+              id="foil"
+              tabindex="0"
+              role="region"
+              aria-label="The run, call by call"
+            >
+              <div class="sheet" id="sheet"><!--strip--></div>
+            </div>
           </div>
           <div class="hands" id="hands" hidden></div>
         </div>
         <div class="field" id="field" aria-label="All recorded runs">
           <!--field-->
         </div>
+        <script>
+          // Start at the line, before anything else has loaded.
+          {
+            const foil = document.getElementById("foil");
+            const line = foil.querySelector(".row-line");
+            foil.scrollTop = line.offsetTop - foil.clientHeight * 0.36;
+          }
+        </script>
       </section>
 
       <section

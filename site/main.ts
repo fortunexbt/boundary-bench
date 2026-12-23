@@ -16,7 +16,7 @@ import { readPolicy, rulesFormHtml, rulesWords, runRules } from "./rules.js";
 import { setupHtml } from "./setup.js";
 import {
   listen,
-  pause,
+  leave,
   recordedRun,
   showFile,
   showFork,
@@ -39,7 +39,7 @@ const TITLES: Record<string, string> = {
 };
 
 function open(name: string, nav = name): void {
-  if (name !== "results") pause();
+  if (name !== "results") leave();
   document.body.dataset.view = name;
   document.title = TITLES[name]!;
   for (const section of document.querySelectorAll<HTMLElement>(".view"))

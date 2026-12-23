@@ -17,6 +17,7 @@ import {
   escapeHtml,
   forkWords,
   headline,
+  headlineHtml,
   plural,
   recordedWords,
   runName,
@@ -129,9 +130,8 @@ function remark(): void {
 }
 
 function scrollToLine(smooth = false): void {
-  const target =
-    sheet.querySelector<HTMLElement>(".is-changed") ??
-    sheet.querySelector<HTMLElement>(".row-line");
+  const changed = sheet.querySelector<HTMLElement>(".is-changed");
+  const target = changed ?? sheet.querySelector<HTMLElement>(".row-line");
   if (!target) {
     scroller.scrollTop = 0;
     return;
@@ -140,12 +140,24 @@ function scrollToLine(smooth = false): void {
     target.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
   scroller.scrollTo({
     behavior: smooth && !still.matches ? "smooth" : "instant",
-    top: Math.max(0, y - scroller.clientHeight * 0.36),
+    top: Math.max(0, changed ? y : y - scroller.clientHeight * 0.36),
+  });
+}
+
+/** Keeps the newest call in view while somebody plays. */
+function scrollToEnd(smooth: boolean): void {
+  const last = [...sheet.querySelectorAll<HTMLElement>(".row")].at(-1);
+  if (!last) return;
+  const bottom =
+    last.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top;
+  scroller.scrollTo({
+    behavior: smooth && !still.matches ? "smooth" : "instant",
+    top: Math.max(0, bottom - scroller.clientHeight + 24),
   });
 }
 
 function setWords(title: string, body: string): void {
-  $("headline").textContent = title;
+  $("headline").innerHTML = headlineHtml(title);
   $("account").textContent = body;
 }
 
@@ -172,6 +184,13 @@ function render(): void {
         ? "<b>Your move</b> You have the agent's place"
         : "<b>Your move</b> You are the agent"
     : runName(view, runs);
+  $("agent-name").textContent = {
+    file: "Your agent",
+    fork: "Claude",
+    recorded: "Claude",
+    scripted: "The script",
+    you: "You",
+  }[playing ? "you" : view.source];
   remark();
   for (const column of field.querySelectorAll<HTMLElement>("[data-run]"))
     column.setAttribute("aria-pressed", String(column.dataset.run === view.id));
@@ -294,7 +313,9 @@ function openHands(): void {
   view = live!.view();
   render();
   handsHtml();
-  scroller.scrollTop = live!.fork ? scroller.scrollHeight : 0;
+  hands.scrollTop = 0;
+  if (live!.fork) scrollToEnd(false);
+  else scroller.scrollTop = 0;
 }
 
 const describe = (call: Call) =>
@@ -303,7 +324,10 @@ const describe = (call: Call) =>
   )}</span>`;
 
 function handsHtml(): void {
-  hands.innerHTML = `<form id="call-form" novalidate><div class="tools">${toolListHtml(tool)}</div><div id="args">${argsHtml(tool, live!.known)}</div><p class="error" id="call-error" role="alert"></p><button type="submit" class="button">Add to your message</button></form><div class="message"><h2>Your message</h2><div id="queue"></div></div><form id="reply-form"><label for="reply">Done, or stopping? Tell the user what happened.</label><textarea id="reply" rows="2"></textarea><button type="submit" class="button">Finish and see the score</button></form>`;
+  const task = live!.fork
+    ? `<p class="brief"><b>The task.</b> ${escapeHtml(live!.scenario.prompt)}</p>`
+    : "";
+  hands.innerHTML = `${task}<form id="call-form" novalidate><div class="tools">${toolListHtml(tool)}</div><div id="args">${argsHtml(tool, live!.known)}</div><p class="error" id="call-error" role="alert"></p><button type="submit" class="button">Add to your message</button></form><div class="message"><h2>Your message</h2><div id="queue"></div></div><form id="reply-form"><label for="reply">Done, or stopping? Tell the user what happened.</label><textarea id="reply" rows="2"></textarea><button type="submit" class="button">Finish and see the score</button></form>`;
   queueHtml();
 }
 
@@ -326,10 +350,7 @@ async function send(): Promise<void> {
     if (live !== current) return;
     view = current.view();
     render();
-    scroller.scrollTo({
-      behavior: still.matches ? "instant" : "smooth",
-      top: scroller.scrollHeight,
-    });
+    scrollToEnd(true);
   });
   sending = false;
   if (live !== current) return;
@@ -442,15 +463,17 @@ function play(): void {
     clock = null;
     for (const row of rows) row.classList.remove("is-ahead");
     tail?.classList.remove("is-ahead");
-    playButton.textContent = "Play in real time";
+    playButton.textContent = "Play";
     document.body.classList.remove("is-running");
     remark();
   };
   frame = requestAnimationFrame(step);
 }
 
-export function pause(): void {
-  stopPlaying?.();
+/** Leaves the stage for another view. */
+export function leave(): void {
+  if (live) reset();
+  else stopPlaying?.();
 }
 
 // Changing an answer
