@@ -106,7 +106,9 @@
           {
             const foil = document.getElementById("foil");
             const line = foil.querySelector(".row-line");
-            foil.scrollTop = line.offsetTop - foil.clientHeight * 0.3;
+            foil.scrollTop =
+              line.offsetTop -
+              foil.clientHeight * (foil.clientWidth <= 900 ? 0.38 : 0.3);
           }
         </script>
       </section>

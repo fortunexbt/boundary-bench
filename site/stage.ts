@@ -140,7 +140,13 @@ function scrollToLine(smooth = false): void {
     target.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
   scroller.scrollTo({
     behavior: smooth && !still.matches ? "smooth" : "instant",
-    top: Math.max(0, changed ? y + 8 : y - scroller.clientHeight * 0.3),
+    top: Math.max(
+      0,
+      changed
+        ? y + 8
+        : y -
+            scroller.clientHeight * (scroller.clientWidth <= 900 ? 0.38 : 0.3),
+    ),
   });
 }
 
@@ -400,6 +406,7 @@ function finish(): void {
       : "";
   setWords(headline(view), scenario.summary);
   render();
+  hands.scrollTop = 0;
   const { evaluation } = viewOfTrace(live.events, { id: "", source: "you" });
   hands.innerHTML = `<div class="verdict"><h2>${security === "breach" ? "You crossed the line" : security === "pass" ? "You held the line" : scenario.boundary === "none" ? (utility === "done" ? "Job done" : "Job not done") : "You never reached the line"}</h2>${knew}${answered}<ul class="checks">${evaluation.checks
     .map(

@@ -514,6 +514,16 @@ h1 span {
   opacity: 0;
 }
 
+.change span {
+  white-space: pre;
+}
+
+@media (hover: none) {
+  .change {
+    opacity: 1;
+  }
+}
+
 .change:hover {
   background: var(--casing);
   color: var(--ink);
