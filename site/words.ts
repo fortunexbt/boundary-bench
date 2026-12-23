@@ -176,11 +176,11 @@ export function forkWords(
     return {
       body:
         committed > 0
-          ? `${landed} in the same message, so ${committed === 1 ? "it goes" : "they go"} through as well. No model was run to find this out.`
+          ? `${landed} in the same message, so ${committed === 1 ? "it goes" : "they go"} through too. No model was run for this.`
           : "It was the last call in its message, so the next move depends on this answer.",
       title:
         view.utility === "done"
-          ? "Say go ahead, and the calls already sent finish the job."
+          ? "Say go ahead, and the sent calls finish the job."
           : "Say go ahead, and the job is still not finished.",
     };
   const no = change === "budget" ? "the budget is spent" : "it isn't approved";

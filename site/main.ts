@@ -3,7 +3,7 @@ import "@fontsource/b612/latin-700.css";
 import "@fontsource/b612-mono/latin-400.css";
 import "./style.css";
 
-import recorded from "virtual:recorded";
+import data from "virtual:recorded";
 
 import { parseTrace } from "../src/core/evaluator.js";
 import { formatPolicy, parsePolicy, type Policy } from "../src/core/policy.js";
@@ -25,11 +25,13 @@ import {
   start,
   startTest,
 } from "./stage.js";
-import { FIRST_RUN, viewOfTrace } from "./view.js";
+import { FIRST_RUN, type SiteRun, viewOfTrace } from "./view.js";
 import { escapeHtml } from "./words.js";
 
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
+
+const recorded = data as { runs: SiteRun[] };
 
 const TITLES: Record<string, string> = {
   method: "Method, BoundaryBench",

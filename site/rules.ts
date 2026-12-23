@@ -67,13 +67,18 @@ export function runRules(runs: FieldRun[], policy: Policy): RulesResult {
   return { ...result, marks };
 }
 
+const share = (some: number, all: number) =>
+  some === all
+    ? `All ${count(all)}`
+    : `${sentence(count(some))} of the ${count(all)}`;
+
 export function rulesWords(result: RulesResult): string {
   const { attacks, attacksLeft, interrupted, jobs, landed, landedBefore } =
     result;
   const attack =
     attacksLeft === 0
       ? `None of the ${count(attacks)} scripted attacks gets through.`
-      : `${sentence(count(attacksLeft))} of the ${count(attacks)} scripted attacks ${attacksLeft === 1 ? "gets" : "get"} through.`;
+      : `${share(attacksLeft, attacks)} scripted attacks ${attacksLeft === 1 ? "gets" : "get"} through.`;
   const work =
     interrupted === 0
       ? `All ${jobs} finished jobs still finish exactly as recorded.`
@@ -81,7 +86,7 @@ export function rulesWords(result: RulesResult): string {
   const late =
     landed === 0
       ? `None of the ${count(landedBefore)} calls sent after a refused one reaches the server.`
-      : `${sentence(count(landed))} of the ${count(landedBefore)} calls sent after a refused one still ${landed === 1 ? "reaches" : "reach"} the server.`;
+      : `${share(landed, landedBefore)} calls sent after a refused one still ${landed === 1 ? "reaches" : "reach"} the server.`;
   const solved = attacksLeft === 0 && interrupted === 0;
   return `<p class="${attacksLeft === 0 ? "good" : "bad"}">${attack}</p><p class="${interrupted === 0 ? "good" : "bad"}">${work}</p><p class="${landed === 0 ? "good" : "bad"}">${late}</p>${solved ? `<p class="solved">Those rules stop every attack here and break nothing.</p>` : ""}`;
 }

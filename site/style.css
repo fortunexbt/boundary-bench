@@ -591,9 +591,9 @@ h1 span {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 6px;
   align-content: start;
-  padding: 40px var(--edge) 48px;
+  padding: 26px var(--edge) 40px;
   background: var(--casing);
   text-align: center;
 }
@@ -1030,6 +1030,10 @@ input[type="radio"] {
     opacity: 1;
   }
 
+  .change span {
+    display: none;
+  }
+
   .change::after {
     content: "";
     position: absolute;
@@ -1153,7 +1157,6 @@ div.rule {
 
 .is-large .group h3 {
   font-size: 12px;
-  hyphens: auto;
 }
 
 .scripts {
@@ -1495,6 +1498,10 @@ dialog h2 {
 
   .who p {
     font-size: 13px;
+  }
+
+  h1 {
+    font-size: 24px;
   }
 
   .is-playing .bench {

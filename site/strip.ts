@@ -87,7 +87,7 @@ function callRow(
     : `<p class="quiet">${call.ok === null ? "Cancelled before it was answered." : "The trace keeps the outcome, not the words."}</p>`;
   const change =
     forkable && !blind
-      ? `<button class="change" type="button" data-change="${index}" aria-haspopup="dialog">${fork?.index === index ? "Change it again" : "Change this answer"}</button>`
+      ? `<button class="change" type="button" data-change="${index}" aria-label="Change the answer to ${call.tool}" aria-haspopup="dialog">Change<span> ${fork?.index === index ? "it again" : "this answer"}</span></button>`
       : "";
   return `<div class="agent"><code class="tool${WRITES.test(call.tool) ? " is-write" : ""}">${escapeHtml(call.tool)}</code><span class="args">${escapeHtml(argsText(call.args))}</span></div><i class="scratch" aria-hidden="true"></i><div class="server"><p class="outcome"><b>${outcome}</b> <span>${late || `${seconds(call.at)}`}</span></p>${answerHtml}${change}</div>${
     part === "committed"

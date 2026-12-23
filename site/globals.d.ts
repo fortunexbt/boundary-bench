@@ -1,7 +1,5 @@
 declare module "virtual:recorded" {
-  import type { SiteRun } from "./view.js";
-
-  const recorded: { runs: SiteRun[] };
+  const recorded: unknown;
   export default recorded;
 }
 declare module "*.css" {}

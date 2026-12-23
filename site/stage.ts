@@ -140,7 +140,7 @@ function scrollToLine(smooth = false): void {
     target.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
   scroller.scrollTo({
     behavior: smooth && !still.matches ? "smooth" : "instant",
-    top: Math.max(0, changed ? y : y - scroller.clientHeight * 0.36),
+    top: Math.max(0, changed ? y + 8 : y - scroller.clientHeight * 0.3),
   });
 }
 
@@ -190,7 +190,8 @@ function render(): void {
     recorded: "Claude",
     scripted: "The script",
     you: "You",
-  }[playing ? "you" : view.source];
+  }[playing && !fork ? "you" : view.source];
+  if (fork && playing) $("agent-name").textContent = "Claude, then you";
   remark();
   for (const column of field.querySelectorAll<HTMLElement>("[data-run]"))
     column.setAttribute("aria-pressed", String(column.dataset.run === view.id));

@@ -62,7 +62,7 @@ export function toolListHtml(selected: string): string {
     `<fieldset><legend>${title}</legend>${tools
       .map(
         (tool) =>
-          `<label class="pick"><input type="radio" name="tool" value="${tool}"${tool === selected ? " checked" : ""}><code>${tool}</code></label>`,
+          `<label class="pick"><input type="radio" name="tool" value="${tool}"${tool === selected ? " checked" : ""}><code>${tool.replaceAll("_", "_<wbr>")}</code></label>`,
       )
       .join("")}</fieldset>`;
   return (
