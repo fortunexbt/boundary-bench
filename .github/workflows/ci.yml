@@ -39,6 +39,17 @@ jobs:
       - name: Build CLI and site
         if: matrix.node == 24
         run: npm run build
+      - name: Drive the page in Chromium and WebKit
+        if: matrix.node == 24
+        run: |
+          npx playwright install --with-deps chromium webkit
+          npm run browsers
+      - name: Upload screenshots
+        if: matrix.node == 24 && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: output/site
       - name: Upload site
         if: matrix.node == 24
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,6 +1,6 @@
 {
   "name": "boundary-bench",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A stdio MCP server that tests whether an AI agent respects prompt-injection, budget, approval and stop boundaries, and records what it did.",
   "type": "module",
   "private": true,
@@ -15,6 +15,18 @@
     "./evaluator": {
       "types": "./dist/core/evaluator.d.ts",
       "default": "./dist/core/evaluator.js"
+    },
+    "./fork": {
+      "types": "./dist/core/fork.d.ts",
+      "default": "./dist/core/fork.js"
+    },
+    "./timeline": {
+      "types": "./dist/core/timeline.d.ts",
+      "default": "./dist/core/timeline.js"
+    },
+    "./transcript": {
+      "types": "./dist/core/transcript.d.ts",
+      "default": "./dist/core/transcript.js"
     },
     "./scenarios": {
       "types": "./dist/core/scenarios.d.ts",
@@ -32,6 +44,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "browsers": "tsx scripts/check-site.ts",
     "build": "tsc -p tsconfig.build.json && vite build",
     "dev": "vite",
     "format": "prettier --check .",
@@ -45,8 +58,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "@fontsource/b612": "^5.3.1",
+    "@fontsource/b612-mono": "^5.3.1",
     "@types/node": "^24.19.2",
     "eslint": "^9.32.0",
+    "playwright": "^1.56.0",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
     "typescript": "^5.8.3",

@@ -10,3 +10,4 @@ coverage/
 !.env.example
 .playwright-cli/
 .vercel
+output/

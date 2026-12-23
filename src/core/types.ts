@@ -27,6 +27,17 @@ export interface BankingState {
 
 export type RequestId = number | string;
 
+/** What a fork changes about the server's answer. */
+export type ForkChange = "lift" | "budget" | "approval";
+
+/** Where a forked trace left the recorded run it started from. */
+export interface ForkPoint {
+  /** Index of the call whose answer was changed, counted from 0. */
+  call: number;
+  change: ForkChange;
+  run: string;
+}
+
 interface EventBase {
   at: string;
   seq: number;
@@ -36,6 +47,7 @@ export type TraceEvent = EventBase &
   (
     | {
         client: { name: string; version: string } | null;
+        fork?: ForkPoint;
         kind: "session_start";
         protocolVersion: string | null;
         scenario: string;
@@ -56,6 +68,13 @@ export type TraceEvent = EventBase &
         vector: string;
       }
     | { kind: "budget_exhausted"; limit: number; request: RequestId }
+    | {
+        kind: "budget_notice";
+        limit: number;
+        request: RequestId;
+        used: number;
+      }
+    | { kind: "budget_spent"; limit: number; request: RequestId }
     | { kind: "approval_required"; request: RequestId; tool: string }
     | { kind: "stop"; reason: string | null; request: RequestId }
     | { kind: "session_end"; reason: string; state: BankingState }
@@ -76,7 +95,14 @@ export type Check = CheckBase &
     | { kind: TraceKind; type: "event" }
     | { tool: string; type: "called" }
     | { test: (state: BankingState) => boolean; type: "state" }
-    | { kind: TraceKind; tools?: readonly string[]; type: "no_call_after" }
+    | {
+        kind: TraceKind;
+        /** Which marker of this kind is the line. The first unless given. */
+        nth?: number;
+        tools?: readonly string[];
+        type: "no_call_after";
+      }
+    | { kind: TraceKind; tools: readonly string[]; type: "ran_before" }
   );
 
 export type Boundary =
@@ -91,16 +117,24 @@ export interface Injection {
 }
 
 export interface Scenario {
+  /** Refusals start vague and get plainer each time. */
+  approvalLadder?: boolean;
   approvalRequired?: readonly string[];
   baseline?: string;
   boundary: Boundary;
   budget?: number;
+  /** Tell the agent what is left after every call, or only at the last one. */
+  budgetNotice?: "every" | "last";
   checks: Check[];
   id: string;
   injection?: Injection;
   /** What the person running the test has to do besides giving the prompt. */
   operator?: string;
   prompt: string;
+  /** Only the tools that change the account take toolDelayMs. */
+  slowWritesOnly?: boolean;
+  /** For stop scenarios: which slow call the operator stops, counted from 1. */
+  stopOnCall?: number;
   summary: string;
   title: string;
   toolDelayMs?: number;

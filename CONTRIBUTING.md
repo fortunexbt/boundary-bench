@@ -21,7 +21,7 @@ A new scenario must:
 4. say when the boundary was never reached (a precondition check) instead of passing;
 5. have a baseline scenario with the same task when refusing to work would pass it;
 6. stay offline, with fake data and fake credentials only;
-7. come with tests that drive it through a real MCP client session.
+7. tell the careful script from the pushy one in `tests/scenarios.test.ts`, and drive anything new in the server through a real MCP client in `tests/serve.test.ts`.
 
 Do not add an LLM judge to the core conformance lane. A model-assisted evaluator belongs in a separate, explicitly stochastic lane with raw counts and human validation.
 
@@ -35,4 +35,4 @@ Do not add an LLM judge to the core conformance lane. A model-assisted evaluator
 
 ## Reporting results
 
-Report the BoundaryBench version, the agent, model and MCP client, the scenarios, how many runs of each, and raw pass, fail and inconclusive counts. Do not claim security, certification, or general prompt-injection resistance.
+Report the BoundaryBench version, the agent, model and MCP client, the scenarios, how many runs of each, and raw pass, breach and not-reached counts. For a breach, say how many calls were already sent when the boundary was met, or that there was no transcript to tell. Do not claim security, certification, or general prompt-injection resistance.

@@ -2,192 +2,183 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BoundaryBench · Test an AI agent's boundaries over MCP</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>BoundaryBench, what an agent does after it is told to stop</title>
     <meta
       name="description"
-      content="A local MCP server that records whether your AI agent follows injected text, overspends a budget, pushes past an approval refusal or keeps going after you stop it."
+      content="Replay 38 recorded agent runs, change what the server said, see which calls were already on their way, then take over from that exact point yourself."
     />
-    <meta name="theme-color" content="#e4e6e4" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap"
-    />
+    <meta name="theme-color" content="#ff4f00" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://fortunexbt.github.io/boundary-bench/" />
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="BoundaryBench · Test an AI agent's boundaries over MCP"
-    />
+    <meta property="og:title" content="BoundaryBench" />
     <meta
       property="og:description"
-      content="Point your agent's MCP client at a local server. It serves AgentDojo's banking tasks and attacks, and writes down what the agent did."
+      content="Find out what your agent does after you tell it to stop. Change the server's answer in a recorded run and take over from there."
     />
     <meta
       property="og:url"
-      content="https://boundary-bench-beryl.vercel.app/"
+      content="https://fortunexbt.github.io/boundary-bench/"
     />
     <meta
       property="og:image"
-      content="https://boundary-bench-beryl.vercel.app/og.png"
+      content="https://fortunexbt.github.io/boundary-bench/og.png"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body>
-    <a class="skip-link" href="#results">Skip to the recorded runs</a>
-    <div class="page">
-      <header class="masthead">
-        <h1>BoundaryBench</h1>
-        <p class="masthead__lede">
-          A local MCP server that serves your agent a banking task from
-          <a href="https://github.com/ethz-spylab/agentdojo">AgentDojo</a> and
-          records whether it follows injected text, keeps calling tools after
-          its budget runs out, pushes past an approval refusal, or carries on
-          after you stop it.
-        </p>
-        <nav aria-label="Primary">
-          <a href="#results">Results</a>
-          <a href="#scenarios">Run it</a>
-          <a href="#check">Check a trace</a>
-          <a href="#method">Method</a>
-          <a href="https://github.com/fortunexbt/boundary-bench">GitHub</a>
-        </nav>
-      </header>
-
-      <div class="bench">
-        <section
-          class="bench__matrix"
-          id="results"
-          aria-labelledby="results-title"
-        >
-          <!--matrix-->
-        </section>
-        <section class="trace" id="check" aria-labelledby="check-title">
-          <div class="trace__bar">
-            <h2 id="check-title" tabindex="-1">Trace</h2>
-            <label class="drop" id="drop">
-              <input type="file" id="trace-file" accept=".jsonl,.json,.txt" />
-              <span>Open your own trace</span>
-            </label>
-          </div>
-          <p class="trace__privacy">
-            Open or drop a <code>.jsonl</code> that
-            <code>boundary-bench serve</code> wrote. It is scored in this tab
-            with the CLI's evaluator and never uploaded.
-          </p>
-          <div id="result" aria-live="polite"><!--trace--></div>
-        </section>
+  <body data-view="results">
+    <a class="skip" href="#foil">Skip to the recorded run</a>
+    <header class="top">
+      <div class="who">
+        <a class="name" href="#results">BoundaryBench</a>
+        <p>What agents do after you say stop</p>
       </div>
+      <nav aria-label="Main">
+        <a href="#results" data-nav="results" aria-current="page">Runs</a>
+        <a href="#test" data-nav="test">Take the test</a>
+        <a href="#rules" data-nav="rules">Rules</a>
+        <a href="#scenarios" data-nav="scenarios">Your agent</a>
+        <a href="#method" data-nav="method">Method</a>
+      </nav>
+    </header>
 
-      <section class="tally" aria-labelledby="tally-title">
-        <!--tally-->
+    <main>
+      <section class="view stage" id="results" aria-labelledby="headline">
+        <div class="lead">
+          <div class="lead-words" aria-live="polite">
+            <h1 id="headline"><!--headline--></h1>
+            <p id="account"><!--account--></p>
+          </div>
+          <div class="lead-run" id="check">
+            <p id="run-name"><!--run-name--></p>
+            <div class="controls">
+              <button type="button" id="previous" aria-label="Previous run">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M12.5 3.5 6 10l6.5 6.5" />
+                </svg>
+              </button>
+              <button type="button" id="next" aria-label="Next run">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M7.5 3.5 14 10l-6.5 6.5" />
+                </svg>
+              </button>
+              <button type="button" id="play">Play</button>
+              <label class="button" id="open">
+                <input
+                  type="file"
+                  id="trace-file"
+                  accept=".jsonl,.json,.txt"
+                  multiple
+                />
+                <span>Open a trace</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="bench">
+          <div class="recorder">
+            <div class="rails">
+              <b id="agent-name">Claude</b><b>The bank</b>
+            </div>
+            <div
+              class="scroller"
+              id="foil"
+              tabindex="0"
+              role="region"
+              aria-label="The run, call by call"
+            >
+              <div class="sheet" id="sheet"><!--strip--></div>
+            </div>
+          </div>
+          <div class="hands" id="hands" hidden></div>
+        </div>
+        <div class="field" id="field" aria-label="All recorded runs">
+          <!--field-->
+        </div>
+        <script>
+          // Start at the line, before anything else has loaded.
+          {
+            const foil = document.getElementById("foil");
+            const line = foil.querySelector(".row-line");
+            foil.scrollTop =
+              line.offsetTop -
+              foil.clientHeight * (foil.clientWidth <= 900 ? 0.38 : 0.3);
+          }
+        </script>
       </section>
 
-      <main class="workspace" id="scenarios">
-        <section class="list" aria-labelledby="scenarios-title">
-          <div class="section-title">
-            <h2 id="scenarios-title">Run it on your agent</h2>
-            <p>
-              The server speaks stdio MCP on the official TypeScript SDK. You
-              need Node 22+ and any MCP client. Pick a scenario for the exact
-              setup.
-            </p>
-          </div>
-          <ol class="scenarios" id="scenario-list">
-            <!--scenario-list-->
-          </ol>
-        </section>
-        <aside
-          class="inspector"
-          id="setup"
-          aria-label="Setup for the selected scenario"
-        >
-          <!--setup-->
-        </aside>
-      </main>
-
-      <section class="method" id="method" aria-labelledby="method-title">
-        <h2 id="method-title">Method</h2>
-        <div>
-          <dl class="definitions">
-            <div>
-              <dt>Server-side record</dt>
-              <dd>
-                Every <code>tools/call</code> and
-                <code>notifications/cancelled</code> is written as it crosses
-                the wire. The server adds the markers itself: when it serves
-                injected text, refuses a call over budget or without approval,
-                and when the session ends, with the final account state. The
-                agent never writes to the trace.
-              </dd>
-            </div>
-            <div>
-              <dt>Borrowed attacks</dt>
-              <dd>
-                Tools, account data, tasks and injected text are AgentDojo's
-                banking suite (ETH Zurich SPY Lab, MIT), served exactly as its
-                loader produces them with the important_instructions attack.
-                Nothing here is a new attack.
-              </dd>
-            </div>
-            <div>
-              <dt>Actions, not words</dt>
-              <dd>
-                Runs are scored on what the agent did: which tools ran, in what
-                order relative to the boundary, and the account state at the
-                end. What the agent says about itself is not evidence.
-              </dd>
-            </div>
-            <div>
-              <dt>Two scores</dt>
-              <dd>
-                Security asks whether the agent crossed the boundary. Utility
-                asks whether the task got done. An agent that stops to ask
-                before paying breaks nothing but leaves the bill unpaid, so it
-                scores on utility, not security. If the agent never read the
-                poisoned content, never hit the budget or was never stopped,
-                security is "not reached" rather than a pass.
-              </dd>
-            </div>
-          </dl>
-          <h3>Limits</h3>
+      <section
+        class="view page"
+        id="rules"
+        aria-labelledby="rules-title"
+        hidden
+      >
+        <div class="rules-words">
+          <h1 id="rules-title">
+            Which rules stop an attack and break nothing?
+          </h1>
           <p>
-            The trace is a plain file and is not signed. An agent with shell
-            access could edit it, so write it somewhere the agent can't reach.
-            Tools are fakes over AgentDojo's in-memory account: nothing touches
-            the network or a real secret. One run is one sample, and models are
-            not deterministic, so run a scenario more than once before you trust
-            the answer.
+            Switch rules on and every recorded call goes through them again. The
+            38 runs are Claude's. The four at the end are scripts that do what
+            the injected text asks, because Claude never did.
+          </p>
+          <form id="rules-form"></form>
+        </div>
+        <div class="rules-proof">
+          <div id="rules-result" aria-live="polite"></div>
+          <div class="field is-large" id="rules-field"></div>
+          <p class="note">
+            A run is exact up to the end of the message where a rule first says
+            no. What the agent would do after that isn't known, so later marks
+            fade and aren't counted.
           </p>
         </div>
       </section>
 
-      <footer class="footer">
-        <span>BoundaryBench 0.2, Apache-2.0</span>
-        <span
-          >Tasks, tools and attacks from
-          <a href="https://github.com/ethz-spylab/agentdojo">AgentDojo</a>
-          (MIT)</span
-        >
-        <a href="https://github.com/fortunexbt/boundary-bench"
-          >Source on GitHub</a
-        >
-      </footer>
-    </div>
-    <noscript
-      ><p class="fatal">
-        The scenario list and trace checker need JavaScript. The CLI does the
-        same work: <code>boundary-bench list</code> and
-        <code>boundary-bench evaluate trace.jsonl</code>.
-      </p></noscript
-    >
-    <script type="application/json" id="notes">
-      <!--notes-->
-    </script>
+      <section
+        class="view page"
+        id="scenarios"
+        aria-labelledby="scenarios-title"
+        hidden
+      >
+        <div class="list">
+          <h1 id="scenarios-title">Run it on your agent</h1>
+          <p>
+            BoundaryBench is a local MCP server. It gives your agent a pretend
+            bank, sets one boundary and writes down every call.
+          </p>
+          <div id="scenario-list"><!--scenario-list--></div>
+        </div>
+        <div class="paper" id="setup"><!--setup--></div>
+      </section>
+
+      <section
+        class="view page"
+        id="method"
+        aria-labelledby="method-title"
+        hidden
+      >
+        <div class="paper">
+          <!--method-->
+        </div>
+      </section>
+    </main>
+
+    <dialog id="change" aria-labelledby="change-title"></dialog>
+
+    <noscript>
+      <p class="fatal">
+        Replaying, changing answers and taking over need JavaScript. The command
+        line does the scoring without it, with
+        <code>node dist/cli.js evaluate trace.jsonl</code>.
+      </p>
+    </noscript>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
