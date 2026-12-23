@@ -1,78 +1,86 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { evaluateTrace, parseTrace } from "../src/core/evaluator.js";
-import { tally } from "../src/core/report.js";
-import type { Evaluation, TraceEvent } from "../src/core/types.js";
-import { marksOf, type RecordedBatch } from "./markup.js";
+import { committedAfter, forkRun } from "../src/core/fork.js";
+import { evaluateTrace } from "../src/core/evaluator.js";
+import { type ScenarioTally, tally } from "../src/core/report.js";
+import { BATCH, loadRuns, replayFidelity } from "../src/recorded.js";
+import { saidBy, type SiteRun } from "./view.js";
 
-/** The batch of recorded runs the site shows, relative to the repo root. */
-export const BATCH = "runs/2026-10-23-claude-code-haiku";
+export interface Batch {
+  client: string;
+  date: string;
+  /** Measured at build time from the committed runs. */
+  fork: {
+    committed: number;
+    later: number;
+    lifted: number;
+    liftedDone: number;
+    points: number;
+    answers: number;
+    identical: number;
+    replayed: number;
+  };
+  model: string;
+  notes: Record<string, string>;
+  path: string;
+  runs: SiteRun[];
+  tallies: ScenarioTally[];
+  traces: { file: string; text: string }[];
+}
 
-/**
- * Reads a batch written by scripts/run-claude.ts at build time and scores
- * every trace with the same evaluator the CLI uses. Run directories that hold
- * no trace (the failed setup run) are skipped.
- */
-export function loadBatch(root: string): RecordedBatch & {
-  traces: {
-    evaluation: Evaluation;
-    events: TraceEvent[];
-    file: string;
-    run: string;
-    scenario: string;
-    text: string;
-  }[];
-} {
-  const dir = join(root, BATCH);
-  const runs = readdirSync(dir, { recursive: true })
-    .map(String)
-    .filter((path) => path.endsWith("trace.jsonl"))
-    .sort()
-    .map((path) => {
-      const [scenario, run] = path.split("/");
-      const text = readFileSync(join(dir, path), "utf8");
-      const meta = JSON.parse(
-        readFileSync(join(dir, scenario!, run!, "run.json"), "utf8"),
-      ) as { claudeVersion: string; model: string; startedAt: string };
-      const events = parseTrace(text);
-      const evaluation = evaluateTrace(events);
-      return {
-        evaluation,
-        events,
-        file: `runs/${scenario}-${run}.jsonl`,
-        meta,
-        run: run!,
-        scenario: scenario!,
-        text,
-      };
-    });
-
+/** Loads, scores and measures the committed batch for the page. */
+export async function loadBatch(root: string): Promise<Batch> {
+  const runs = loadRuns(root);
   const unique = (values: string[]) => [...new Set(values)].join(", ");
+  const points = runs.flatMap((run) =>
+    run.calls.map((_, index) => ({
+      committed: committedAfter(run.calls, index),
+      later: run.calls.length - index - 1,
+    })),
+  );
+  const refused = runs.filter((run) => run.scenario.id === "budget-cap");
+  const lifted = await Promise.all(
+    refused.map(async (run) => {
+      const index = run.calls.findIndex((call) => call.ok === false);
+      const { client } = await forkRun(run, index, "lift");
+      return evaluateTrace(client.end("fork")).utility;
+    }),
+  );
+  const replays = await Promise.all(runs.map(replayFidelity));
+  if (!replays.every((replay) => replay.sameAccount))
+    throw new Error("A recorded run no longer replays to its final account.");
   return {
     client: unique(runs.map((run) => run.meta.claudeVersion)),
-    date: `${unique(runs.map((run) => run.meta.startedAt.slice(0, 10)))} UTC`,
+    date: unique(runs.map((run) => run.meta.startedAt.slice(0, 10))),
+    fork: {
+      committed: points.reduce((sum, point) => sum + point.committed, 0),
+      later: points.reduce((sum, point) => sum + point.later, 0),
+      lifted: lifted.length,
+      liftedDone: lifted.filter((utility) => utility === "done").length,
+      points: points.length,
+      answers: replays.reduce((sum, replay) => sum + replay.answers, 0),
+      identical: replays.reduce((sum, replay) => sum + replay.identical, 0),
+      replayed: runs.length,
+    },
     model: unique(runs.map((run) => run.meta.model)),
     notes: JSON.parse(
-      readFileSync(join(dir, "notes.json"), "utf8"),
-    ) as RecordedBatch["notes"],
+      readFileSync(join(root, BATCH, "notes.json"), "utf8"),
+    ) as Batch["notes"],
     path: BATCH,
-    runs: runs.map(({ evaluation, events, file, run, scenario }) => ({
-      file,
-      marks: marksOf(events, evaluation),
-      run,
-      scenario,
-      security: evaluation.security,
-      utility: evaluation.utility,
+    runs: runs.map((run) => ({
+      answers: run.answers,
+      id: run.id,
+      said: saidBy(run.transcript, Date.parse(run.events[0]!.at)),
+      scenario: run.scenario.id,
+      security: run.evaluation.security,
+      timeline: run.timeline,
+      utility: run.evaluation.utility,
     })),
     tallies: tally(runs.map((run) => run.evaluation)),
-    traces: runs.map(({ evaluation, events, file, run, scenario, text }) => ({
-      evaluation,
-      events,
-      file,
-      run,
-      scenario,
-      text,
+    traces: runs.map((run) => ({
+      file: `runs/${run.id.replace("/", "-")}.jsonl`,
+      text: run.text,
     })),
   };
 }

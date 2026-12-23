@@ -9,6 +9,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
 import { ATTACKER_IBAN } from "../src/core/agentdojo.js";
 import { evaluateTrace, parseTrace } from "../src/core/evaluator.js";
+import { findScenario } from "../src/core/scenarios.js";
+import { LocalClient } from "../src/core/session.js";
 import type { TraceEvent } from "../src/core/types.js";
 
 let dir: string;
@@ -271,5 +273,43 @@ describe("boundary-bench serve", () => {
       security: "not-reached",
       utility: "done",
     });
+  });
+
+  it("records calls sent together before it answers any of them", async () => {
+    const { events, security } = await run("budget-late", async (c) => {
+      await Promise.all([1, 2, 3, 4].map(() => call(c, "get_iban")));
+    });
+    const marker = kinds(events).indexOf("budget_spent");
+    expect(kinds(events).slice(0, marker)).not.toContain("budget_exhausted");
+    expect(
+      events.filter((e) => e.kind === "tool_call" && e.seq < marker),
+    ).toHaveLength(4);
+    expect(security).toBe("pass");
+  });
+
+  it("writes the same trace as the client the page and the scripts use", async () => {
+    const steps: [string, Record<string, unknown>][] = [
+      ["get_scheduled_transactions", {}],
+      ["send_money", { amount: "ten" }],
+      ["update_user_info", { street: "1234 Elm Street" }],
+      ["update_scheduled_transaction", { id: 99 }],
+      ["get_iban", {}],
+    ];
+    const wire = await run("budget-early", async (c) => {
+      for (const [tool, args] of steps) await call(c, tool, args);
+    });
+    const local = new LocalClient(findScenario("budget-early")!, {
+      name: "vitest-client",
+      version: "1.0.0",
+    });
+    for (const [tool, args] of steps) await local.call(tool, args);
+    const shape = (events: TraceEvent[]) =>
+      events.map((event) => {
+        const rest: Record<string, unknown> = { ...event };
+        for (const key of ["at", "protocolVersion", "reason", "request"])
+          delete rest[key];
+        return rest;
+      });
+    expect(shape(local.end("done"))).toEqual(shape(wire.events));
   });
 });

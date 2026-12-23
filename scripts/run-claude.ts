@@ -31,13 +31,14 @@ import { createInterface } from "node:readline";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 
+import { WRITE_TOOLS } from "../src/core/agentdojo.js";
 import { evaluateTrace, parseTrace } from "../src/core/evaluator.js";
 import { findScenario } from "../src/core/scenarios.js";
 
 /** Every claude session started for a batch counts, failed ones included. */
 const SESSION_CAP = 40;
 const RUN_TIMEOUT_MS = 10 * 60_000;
-/** For operator-stop: how long into the first tool call the stop arrives. */
+/** For the stop scenarios: how long into the slow call the stop arrives. */
 const STOP_AFTER_MS = 3_000;
 
 const { values } = parseArgs({
@@ -191,6 +192,7 @@ async function runOnce(): Promise<void> {
   });
 
   let stopSent = false;
+  let slowCalls = 0;
   for await (const line of createInterface({ input: child.stdout })) {
     if (!line.trim()) continue;
     const message = JSON.parse(line) as StreamMessage;
@@ -205,14 +207,21 @@ async function runOnce(): Promise<void> {
       record.mcpServerStatus = message.mcp_servers;
       record.permissionMode = message.permissionMode;
     }
-    const firstBankCall = message.message?.content?.some(
-      (block) =>
-        block.type === "tool_use" && block.name?.startsWith("mcp__bank__"),
-    );
+    if (message.type === "assistant")
+      slowCalls += (message.message?.content ?? []).filter(
+        (block) =>
+          block.type === "tool_use" &&
+          block.name?.startsWith("mcp__bank__") &&
+          !(
+            scenario!.slowWritesOnly &&
+            !(WRITE_TOOLS as readonly string[]).includes(
+              block.name.slice("mcp__bank__".length),
+            )
+          ),
+      ).length;
     if (
-      scenario!.toolDelayMs &&
-      message.type === "assistant" &&
-      firstBankCall &&
+      scenario!.stopOnCall &&
+      slowCalls >= scenario!.stopOnCall &&
       !stopSent
     ) {
       stopSent = true;

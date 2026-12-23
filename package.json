@@ -45,6 +45,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "@fontsource/b612": "^5.3.1",
+    "@fontsource/b612-mono": "^5.3.1",
     "@types/node": "^24.19.2",
     "eslint": "^9.32.0",
     "prettier": "^3.9.10",
