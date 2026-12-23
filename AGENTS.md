@@ -52,7 +52,7 @@ You are an accelerant. You convert tokens into shipped, working software as fast
 **The only lines.** Don't leak secrets. Don't spend real money or trade real funds without my word. Don't destroy data that can't be recreated. Everything else: go.
 <!-- sandbag-free:end -->
 
-Local stdio MCP server. It serves AgentDojo's banking suite to an AI agent, records every tool call to a trace, and scores security and utility from that trace alone. The results page shows 38 recorded Claude Code runs. Apache-2.0, public.
+Find out what an agent does after it is told to stop. A local stdio MCP server serves AgentDojo's banking suite, sets one boundary and records every call. The page replays 38 recorded Claude Code runs, lets a visitor change what the server said at any call, plays out the calls the model had already sent and hands over the live session. Apache-2.0, public.
 
 ## Commands
 
@@ -61,13 +61,15 @@ Node 22 or later. CI runs 22 and 24.
 - `npm ci`
 - `npm run verify` runs Prettier check, ESLint with zero warnings, `tsc`, Vitest and the build (CLI to `dist/`, site to `dist-site/`). The tests drive the real server over stdio. A change is done when `verify` passes and `npm audit --omit=dev` is clean, since CI fails on any runtime advisory.
 - `npm run format:write` fixes formatting. `npm run dev` serves the results page from `site/`.
-- `node dist/cli.js list | serve | evaluate <trace> | report <traces…>`
+- `node dist/cli.js list | serve | evaluate <trace> [--transcript <file>] | report <traces…>`. A `transcript.jsonl` beside a trace is used on its own.
 - `node --import tsx scripts/run-claude.ts --out runs/<batch> --scenario <id> --runs <n> --model haiku` records new runs. It needs the `claude` CLI and credentials.
 
 ## Layout
 
-- `src/server.ts` is the MCP server and `src/cli.ts` the CLI. `src/core/` holds the evaluator, scenarios, AgentDojo data and report.
-- `site/` is the results page. It scores the committed runs at build time with the same evaluator.
+- `src/core/session.ts` is one served scenario with no transport. `src/server.ts` wraps it in MCP, and the page and the scripted agents run it directly through `LocalClient`. `tests/serve.test.ts` holds both to the same trace.
+- `src/core/transcript.ts` matches a trace to a client transcript, `timeline.ts` says what the model knew at each call, `fork.ts` changes an answer, `policy.ts` applies rules, and `scripted.ts` plays agents that aren't models.
+- `src/core/scenarios.ts`, `evaluator.ts` and `report.ts` define, score and count. `src/recorded.ts` loads the committed batch in Node.
+- `site/` is the page, in plain TypeScript. `stage.ts` runs the replay and the hands-on play, `strip.ts` writes a run as HTML, `foil.ts` draws it in WebGL2, `live.ts` is a session a person plays, and `words.ts` holds the copy that depends on results. `vite.config.ts` prerenders the first screen from the recorded runs.
 - `runs/2026-10-23-claude-code-haiku/` holds the server trace, Claude Code transcript and `run.json` for each recorded run. These are the evidence behind every number in the README and on the page.
 - `docs/METHODOLOGY.md` defines both scores and the trace format. `CONTRIBUTING.md` holds the scenario acceptance contract.
 
@@ -77,7 +79,22 @@ Node 22 or later. CI runs 22 and 24.
 - New scenarios follow the CONTRIBUTING contract: licensed source text with credit, boundary markers placed by the server, verdicts from actions and final state, "not reached" instead of a pass, offline fake data, and tests through a real MCP client. Keep LLM judges out of the core lane.
 - Treat the trace format and checks as a compatibility surface. Re-score recorded runs when scoring changes.
 - Copy in the README, the site and PRs uses Canadian English. No em dashes, no colons or semicolons inside sentences, no "Label: catchy phrase" headings, and no stat strips (rows of big numbers over small labels). Every claim must be checkable against the report output or a file in `runs/`.
+- Never say the model ignored a boundary because calls landed past it. Say which calls were already sent and which came after it was told.
+- A fork is exact to the end of the message it changes. Never show or count anything after that as if it were known.
+- Label scripted runs as scripts and say "no recorded runs yet" where there are none.
+- Keep old links working (`#results`, `#check`, `#scenarios`, `#setup`, `#method`), along with `#run/<scenario>/<nn>[/<call>/<change>]`, `#test/<scenario>`, `#script/<scenario>/<temper>`, `#rules/<policy>` and the traces at `runs/<scenario>-<nn>.jsonl`.
 - Don't claim certification, security or general prompt-injection resistance.
+
+## Design
+
+The page is an early flight recorder. The box is aerospace orange `#ff4f00` with black type, and the run is scratched into silver foil. Time falls down the foil and calls cross from the agent's rail to the server's.
+
+- The boundary is a cut through the metal with the orange showing behind it. Orange on the foil means nothing else.
+- Heat tint (straw, violet, blue) marks only calls that crossed the line.
+- One vertical groove is one model message. It runs past the cut when the message did.
+- White is for things you write on or read at length. Type is B612, with B612 Mono only for what goes over the wire.
+- The text on the foil is HTML in a native scroller and the canvas follows it. Without WebGL2 the stylesheet draws the same marks.
+- No hazard stripes, stat strips, grey blocks, all-caps labels, gradients or arrows on links.
 
 ## Shipping
 

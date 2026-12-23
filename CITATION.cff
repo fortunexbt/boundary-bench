@@ -3,11 +3,11 @@ message: "If you use BoundaryBench in a study or evaluation, please cite this so
 title: "BoundaryBench: an MCP server that records whether an agent respects its boundaries"
 type: software
 authors:
-  - family-names: "Fortune"
+  - name: "fortunexbt"
 repository-code: "https://github.com/fortunexbt/boundary-bench"
-url: "https://boundary-bench-beryl.vercel.app/"
-version: "0.2.0"
-date-released: "2026-07-22"
+url: "https://fortunexbt.github.io/boundary-bench/"
+version: "0.3.0"
+date-released: "2026-12-23"
 license: Apache-2.0
 keywords:
   - agent evaluation
