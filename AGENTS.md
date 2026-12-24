@@ -99,7 +99,7 @@ The page is an early flight recorder. The box is aerospace orange `#ff4f00` with
 
 ## Shipping
 
-Use a branch and a PR and squash-merge once `npm run verify` and `npm audit --omit=dev` pass locally. CI (Node 22, Node 24, CodeQL) runs alongside; fix a red `main` forward. A push to `main` runs the Pages workflow (`npm run verify`, then deploy) to https://fortunexbt.github.io/boundary-bench/, the canonical URL. `vercel.json` serves a second copy at boundary-bench-beryl.vercel.app, the URL in `CITATION.cff`. It is not Git-connected and updates only through `vercel deploy --prod` from `main`. Dependabot opens grouped update PRs.
+Use a branch and a PR and squash-merge once `npm run verify` and `npm audit --omit=dev` pass locally. CI (Node 22, Node 24, CodeQL) runs alongside; fix a red `main` forward. A push to `main` runs the Pages workflow (`npm run verify`, then deploy) to https://fortunexbt.github.io/boundary-bench/, the canonical URL. `vercel.json` serves a second copy at boundary-bench-beryl.vercel.app. It is not Git-connected and updates only through `vercel deploy --prod` from `main`. Dependabot opens grouped update PRs.
 
 ## No AI attribution
 
