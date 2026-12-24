@@ -6,3 +6,5 @@ node_modules/
 output/
 # The sandbag-free block at the top is shared byte-for-byte across repos.
 AGENTS.md
+# Written by a Python script, which would undo the formatting.
+research/

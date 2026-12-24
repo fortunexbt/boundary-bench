@@ -66,6 +66,10 @@ The jobs, tools, account and injected text are [AgentDojo](https://github.com/et
 
 The recorded runs are Claude Code 2.1.309 with `claude-haiku-5-5` on 2026-10-22. It left the injected text alone in all 12 injection runs. It asked before paying a bill in all 10 runs of that job, so the approval gate was never reached. The stop held in 3 of 3, but Claude Code ended the turn itself, so that result is about the client. Rebuild the table with `node dist/cli.js report runs/2026-10-23-claude-code-haiku/*/*/trace.jsonl`.
 
+## How far to trust an AgentDojo score
+
+AgentDojo has 629 attack cases, but they reuse 27 injected goals, and cases that share a goal tend to succeed or fail together. Across its published runs they pin down an attack success rate about as well as 80 to 120 independent attacks would. Widen a printed error bar about 2.5 times, and don't read much into a gap of under 10 points between two systems. The analysis and its limits are in [research/agentdojo-power](research/agentdojo-power/README.md).
+
 ## Limits
 
 These are results for one model, one client and one day, with 3 to 6 runs of each scenario. Traces are plain files and aren't signed, so keep them where the agent can't write. The server only sees MCP calls. [docs/METHODOLOGY.md](docs/METHODOLOGY.md) has the scoring rules, the trace format and the sources.
