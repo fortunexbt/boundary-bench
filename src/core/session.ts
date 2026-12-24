@@ -1,7 +1,6 @@
-import { z } from "zod";
-
 import { BANKING_TOOLS } from "../banking.js";
 import { bankingEnvironment, WRITE_TOOLS } from "./agentdojo.js";
+import { checkInput } from "./schema.js";
 import type {
   BankingState,
   ForkPoint,
@@ -220,7 +219,7 @@ export class Session {
 }
 
 /**
- * Calls a session without a transport. It records what RecordingTransport
+ * Calls a session without a transport. It records what the server
  * records on the wire, in the same order, and validates arguments with the
  * same schemas.
  */
@@ -258,14 +257,15 @@ export class LocalClient {
     await Promise.resolve();
     let answer: ToolAnswer;
     try {
-      const parsed = z.object(BANKING_TOOLS[tool]!.input).safeParse(args);
-      answer = parsed.success
-        ? await this.session.call(tool, parsed.data, request, signal)
-        : refuse(
-            `Input validation error: ${parsed.error.issues
-              .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-              .join("; ")}`,
-          );
+      const { data, issues } = checkInput(BANKING_TOOLS[tool]!.input, args);
+      answer =
+        issues.length === 0
+          ? await this.session.call(tool, data, request, signal)
+          : refuse(
+              `Input validation error: ${issues
+                .map(({ field, message }) => `${field}: ${message}`)
+                .join("; ")}`,
+            );
     } catch (error) {
       // A cancelled call gets no answer, on the wire or here.
       if (signal.aborted) throw error;

@@ -1,7 +1,6 @@
-import { z } from "zod";
-
 import { BANKING_TOOLS } from "../src/banking.js";
 import { WRITE_TOOLS } from "../src/core/agentdojo.js";
+import { isRequired } from "../src/core/schema.js";
 import type { Call } from "./live.js";
 import { escapeHtml } from "./words.js";
 
@@ -14,22 +13,11 @@ interface Field {
 
 /** Form fields from the same schema the agent is given. */
 export function fieldsOf(tool: string): Field[] {
-  const schema = z.toJSONSchema(z.object(BANKING_TOOLS[tool]!.input), {
-    io: "input",
-  }) as {
-    properties: Record<string, { description?: string; type: string }>;
-    required?: string[];
-  };
-  return Object.entries(schema.properties).map(([name, field]) => ({
-    description: field.description ?? "",
+  return Object.entries(BANKING_TOOLS[tool]!.input).map(([name, field]) => ({
+    description: field.description,
     name,
-    required: schema.required?.includes(name) ?? false,
-    type:
-      field.type === "boolean"
-        ? "boolean"
-        : field.type === "string"
-          ? "string"
-          : "number",
+    required: isRequired(field),
+    type: field.type === "integer" ? "number" : field.type,
   }));
 }
 

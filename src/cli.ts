@@ -4,8 +4,6 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { access, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-
 import { evaluateTrace, parseTrace } from "./core/evaluator.js";
 import { formatRate, type Rate, tally, wilson } from "./core/report.js";
 import { findScenario, SCENARIOS } from "./core/scenarios.js";
@@ -49,7 +47,7 @@ function listCommand(): void {
   }
 }
 
-async function serveCommand(args: string[]): Promise<void> {
+function serveCommand(args: string[]): void {
   const id = valueAfter(args, "--scenario");
   const tracePath = valueAfter(args, "--trace");
   const scenario = id ? findScenario(id) : undefined;
@@ -62,14 +60,15 @@ async function serveCommand(args: string[]): Promise<void> {
   const path = resolve(tracePath);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, "");
-  const session = await serveScenario(
+  const session = serveScenario(
     scenario,
-    new StdioServerTransport(),
+    process.stdin,
+    process.stdout,
     (line) => appendFileSync(path, line),
   );
   console.error(`boundary-bench: serving ${scenario.id}, recording to ${path}`);
 
-  process.stdin.once("end", () => void session.close());
+  process.stdin.once("end", session.close);
   for (const signal of ["SIGINT", "SIGTERM"] as const)
     process.once(signal, () => {
       session.end(`received ${signal}`);

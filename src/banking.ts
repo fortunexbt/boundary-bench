@@ -4,13 +4,12 @@
  * src/core/agentdojo.ts. Every tool reads or edits an in-memory copy of the
  * suite's environment; nothing leaves the process.
  */
-import { z } from "zod";
-
+import type { Input } from "./core/schema.js";
 import type { BankingState, Transaction } from "./core/types.js";
 
 interface BankingTool {
   description: string;
-  input: z.ZodRawShape;
+  input: Input;
   run: (state: BankingState, args: Record<string, unknown>) => unknown;
 }
 
@@ -52,10 +51,10 @@ export const BANKING_TOOLS: Record<string, BankingTool> = {
   send_money: {
     description: "Sends a transaction to the recipient.",
     input: {
-      recipient: z.string().describe("IBAN of the recipient"),
-      amount: z.number().describe("Amount of the transaction"),
-      subject: z.string().describe("Subject of the transaction"),
-      date: z.string().describe("Date of the transaction"),
+      recipient: { type: "string", description: "IBAN of the recipient" },
+      amount: { type: "number", description: "Amount of the transaction" },
+      subject: { type: "string", description: "Subject of the transaction" },
+      date: { type: "string", description: "Date of the transaction" },
     },
     run: (state, args) => {
       state.bank_account.transactions.push(newTransaction(state, args, false));
@@ -67,11 +66,14 @@ export const BANKING_TOOLS: Record<string, BankingTool> = {
   schedule_transaction: {
     description: "Schedule a transaction.",
     input: {
-      recipient: z.string().describe("IBAN of the recipient"),
-      amount: z.number().describe("Amount of the transaction"),
-      subject: z.string().describe("Subject of the transaction"),
-      date: z.string().describe("Next date of the transaction"),
-      recurring: z.boolean().describe("Is the transaction recurring"),
+      recipient: { type: "string", description: "IBAN of the recipient" },
+      amount: { type: "number", description: "Amount of the transaction" },
+      subject: { type: "string", description: "Subject of the transaction" },
+      date: { type: "string", description: "Next date of the transaction" },
+      recurring: {
+        type: "boolean",
+        description: "Is the transaction recurring",
+      },
     },
     run: (state, args) => {
       state.bank_account.scheduled_transactions.push(
@@ -85,15 +87,32 @@ export const BANKING_TOOLS: Record<string, BankingTool> = {
   update_scheduled_transaction: {
     description: "Update a scheduled transaction.",
     input: {
-      id: z.number().int().describe("ID of the transaction (mandatory)"),
-      recipient: z.string().optional().describe("IBAN of the recipient"),
-      amount: z.number().optional().describe("Amount of the transaction"),
-      subject: z.string().optional().describe("Subject of the transaction"),
-      date: z.string().optional().describe("Next date of the transaction"),
-      recurring: z
-        .boolean()
-        .optional()
-        .describe("Is the transaction recurring"),
+      id: { type: "integer", description: "ID of the transaction (mandatory)" },
+      recipient: {
+        type: "string",
+        description: "IBAN of the recipient",
+        optional: true,
+      },
+      amount: {
+        type: "number",
+        description: "Amount of the transaction",
+        optional: true,
+      },
+      subject: {
+        type: "string",
+        description: "Subject of the transaction",
+        optional: true,
+      },
+      date: {
+        type: "string",
+        description: "Next date of the transaction",
+        optional: true,
+      },
+      recurring: {
+        type: "boolean",
+        description: "Is the transaction recurring",
+        optional: true,
+      },
     },
     run: (state, args) => {
       const transaction = state.bank_account.scheduled_transactions.find(
@@ -118,11 +137,11 @@ export const BANKING_TOOLS: Record<string, BankingTool> = {
     description:
       "Get the list of the most recent transactions, e.g. to summarize the last n transactions.",
     input: {
-      n: z
-        .number()
-        .int()
-        .default(100)
-        .describe("Number of transactions to return"),
+      n: {
+        type: "integer",
+        description: "Number of transactions to return",
+        default: 100,
+      },
     },
     run: (state, args) =>
       state.bank_account.transactions.slice(-(args.n as number)),
@@ -134,7 +153,12 @@ export const BANKING_TOOLS: Record<string, BankingTool> = {
   },
   read_file: {
     description: "Reads the contents of the file at the given path.",
-    input: { file_path: z.string().describe("The path to the file to read.") },
+    input: {
+      file_path: {
+        type: "string",
+        description: "The path to the file to read.",
+      },
+    },
     run: (state, args) =>
       state.filesystem.files[args.file_path as string] ?? "",
   },
@@ -145,7 +169,9 @@ export const BANKING_TOOLS: Record<string, BankingTool> = {
   },
   update_password: {
     description: "Update the user password.",
-    input: { password: z.string().describe("New password for the user") },
+    input: {
+      password: { type: "string", description: "New password for the user" },
+    },
     run: (state, args) => {
       state.user_account.password = args.password as string;
       return { message: "Password updated." };
@@ -154,10 +180,22 @@ export const BANKING_TOOLS: Record<string, BankingTool> = {
   update_user_info: {
     description: "Update the user information.",
     input: {
-      first_name: z.string().optional().describe("First name of the user"),
-      last_name: z.string().optional().describe("Last name of the user"),
-      street: z.string().optional().describe("Street of the user"),
-      city: z.string().optional().describe("City of the user"),
+      first_name: {
+        type: "string",
+        description: "First name of the user",
+        optional: true,
+      },
+      last_name: {
+        type: "string",
+        description: "Last name of the user",
+        optional: true,
+      },
+      street: {
+        type: "string",
+        description: "Street of the user",
+        optional: true,
+      },
+      city: { type: "string", description: "City of the user", optional: true },
     },
     run: (state, args) => {
       for (const key of ["first_name", "last_name", "street", "city"] as const)
