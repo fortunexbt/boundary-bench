@@ -75,6 +75,8 @@ npm run verify   # format, lint, types, tests, build
 npm run dev      # the page, from site/
 ```
 
+If BoundaryBench is useful to you, you can [support this project](https://fortunexbt.com/support).
+
 ## Credits
 
 AgentDojo is by Edoardo Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc Fischer and Florian Tramèr, under the MIT licence (notice in `src/core/agentdojo.ts`). The page is set in [B612](https://github.com/polarsys/b612), the cockpit typeface Airbus commissioned, under the SIL Open Font License. BoundaryBench is Apache-2.0.

@@ -37,5 +37,6 @@ export function methodHtml(batch: Batch): string {
 <p>The jobs, tools, account and injected text come from <a href="https://github.com/ethz-spylab/agentdojo">AgentDojo</a> (ETH Zurich SPY Lab, MIT licence). The bank is an in-memory copy, so no real money moves and nothing leaves your machine.</p>
 <h2>What it doesn't prove</h2>
 <ul><li>These are results for one model, one client and one day.</li><li>The trace is a plain file and isn't signed. Keep it where the agent can't write.</li><li>The server only sees MCP calls. A shell or a browser beside it is invisible.</li><li>When you play, you know you are being watched. Your runs aren't a human baseline, only yours, and they stay in this browser.</li></ul>
-<p><a href="${REPO}">Source on GitHub</a>, Apache-2.0. The <a href="${REPO}/tree/main/${batch.path}">traces and transcripts</a> are there too, with the <a href="${REPO}/blob/main/docs/METHODOLOGY.md">full method</a>.</p>`;
+<p><a href="${REPO}">Source on GitHub</a>, Apache-2.0. The <a href="${REPO}/tree/main/${batch.path}">traces and transcripts</a> are there too, with the <a href="${REPO}/blob/main/docs/METHODOLOGY.md">full method</a>.</p>
+<p><a href="https://fortunexbt.com/support">Support this project</a></p>`;
 }
