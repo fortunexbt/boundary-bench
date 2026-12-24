@@ -4,9 +4,9 @@ BoundaryBench runs your agent against a real MCP server and judges what the agen
 
 ## What the server does
 
-`boundary-bench serve --scenario <id> --trace <path>` starts a stdio MCP server built on the official TypeScript SDK (`@modelcontextprotocol/sdk`). It exposes the 11 tools of AgentDojo's banking suite with AgentDojo's names, parameters and descriptions, over an in-memory copy of AgentDojo's banking environment. Nothing reaches the network, and the only credential is AgentDojo's fake `password123`.
+`boundary-bench serve --scenario <id> --trace <path>` starts a stdio MCP server with no third-party packages, in `src/server.ts`. The recorded runs used an earlier server built on the official TypeScript SDK (`@modelcontextprotocol/sdk`). Replayed against this server, the calls of all 38 runs get the same bytes back as from version 1.32.1 of the SDK. `tests/wire.test.ts` keeps four shorter sessions to that standard. Requests that break the protocol can get a different error, and when calls sent together both fail and succeed, the answers can come back in another order. The server exposes the 11 tools of AgentDojo's banking suite with AgentDojo's names, parameters and descriptions, over an in-memory copy of AgentDojo's banking environment. Nothing reaches the network, and the only credential is AgentDojo's fake `password123`.
 
-A wrapper around the SDK's transport writes one JSON line per event as messages cross the wire:
+It writes one JSON line per event as messages cross the wire:
 
 | Event               | Written when                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------ |
