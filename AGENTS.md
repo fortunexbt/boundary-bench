@@ -73,6 +73,7 @@ Node 22 or later. CI runs 22 and 24.
 - `src/core/scenarios.ts`, `evaluator.ts` and `report.ts` define, score and count. `src/recorded.ts` loads the committed batch in Node.
 - `site/` is the page, in plain TypeScript. `stage.ts` runs the replay and the hands-on play, `strip.ts` writes a run as HTML, `foil.ts` draws it in WebGL2, `live.ts` is a session a person plays, and `words.ts` holds the copy that depends on results. `vite.config.ts` prerenders the first screen from the recorded runs.
 - `runs/2026-10-23-claude-code-haiku/` holds the server trace, Claude Code transcript and `run.json` for each recorded run. These are the evidence behind every number in the README and on the page.
+- `research/agentdojo-power/` is a separate Python analysis of AgentDojo's published runs. Rerun `./fetch.sh && uv run --script analyze.py` there after changing it.
 - `docs/METHODOLOGY.md` defines both scores and the trace format. `CONTRIBUTING.md` holds the scenario acceptance contract.
 
 ## Rules
