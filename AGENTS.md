@@ -67,7 +67,8 @@ Node 22 or later. CI runs 22 and 24.
 
 ## Layout
 
-- `src/core/session.ts` is one served scenario with no transport. `src/server.ts` wraps it in MCP, and the page and the scripted agents run it directly through `LocalClient`. `tests/serve.test.ts` holds both to the same trace.
+- `src/core/session.ts` is one served scenario with no transport. `src/server.ts` serves it over MCP on stdio with no SDK, and the page and the scripted agents run it directly through `LocalClient`. `src/core/schema.ts` checks the arguments for both. `tests/serve.test.ts` holds both to the same trace, and `tests/wire.test.ts` holds the server to the bytes that version 1.32.1 of the MCP SDK sent.
+- Nothing shipped comes from a package. `tests/dependencies.test.ts` and the bundle check in `vite.config.ts` fail if that changes.
 - `src/core/transcript.ts` matches a trace to a client transcript, `timeline.ts` says what the model knew at each call, `fork.ts` changes an answer, `policy.ts` applies rules, and `scripted.ts` plays agents that aren't models.
 - `src/core/scenarios.ts`, `evaluator.ts` and `report.ts` define, score and count. `src/recorded.ts` loads the committed batch in Node.
 - `site/` is the page, in plain TypeScript. `stage.ts` runs the replay and the hands-on play, `strip.ts` writes a run as HTML, `foil.ts` draws it in WebGL2, `live.ts` is a session a person plays, and `words.ts` holds the copy that depends on results. `vite.config.ts` prerenders the first screen from the recorded runs.

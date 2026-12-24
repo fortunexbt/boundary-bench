@@ -1,5 +1,27 @@
 /* Flight recorders are painted aerospace orange, and the early ones scratched
    their traces into metal foil. The page is the box and the run is the foil. */
+@font-face {
+  font-family: "B612";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/b612-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "B612";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/b612-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "B612 Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/b612-mono-latin-400-normal.woff2") format("woff2");
+}
+
 :root {
   --casing: #ff4f00;
   --casing-deep: #e14400;

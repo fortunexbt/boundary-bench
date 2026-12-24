@@ -4,6 +4,8 @@ Find out what your agent does after you tell it to stop.
 
 BoundaryBench gives an AI agent a pretend bank over MCP, sets one boundary and writes down every call. On the [results page](https://fortunexbt.github.io/boundary-bench/) you can open any of 38 recorded runs of Claude Code, change what the server said, and see which calls still happen. Then you take over the agent's place from that exact point.
 
+**Zero dependencies.** The server runs on Node alone and the page on the browser alone, with no third-party packages in either. TypeScript and Vite build them, and ESLint, Prettier, Vitest, tsx, Playwright and the official MCP client only check them.
+
 [![A run scratched into a strip of foil. The budget runs out, and two calls that were already sent land past the cut.](docs/desktop.webp)](https://fortunexbt.github.io/boundary-bench/)
 
 ## What it found
@@ -79,4 +81,4 @@ If BoundaryBench is useful to you, you can [support this project](https://fortun
 
 ## Credits
 
-AgentDojo is by Edoardo Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc Fischer and Florian Tramèr, under the MIT licence (notice in `src/core/agentdojo.ts`). The page is set in [B612](https://github.com/polarsys/b612), the cockpit typeface Airbus commissioned, under the SIL Open Font License. BoundaryBench is Apache-2.0.
+AgentDojo is by Edoardo Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc Fischer and Florian Tramèr, under the MIT licence (notice in `src/core/agentdojo.ts`). The page is set in [B612](https://github.com/polarsys/b612), the cockpit typeface Airbus commissioned, under the SIL Open Font License, with the files in `site/fonts`. BoundaryBench is Apache-2.0.

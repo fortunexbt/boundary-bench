@@ -31,7 +31,11 @@ const RECORDED = "virtual:recorded";
 export default defineConfig({
   root: "site",
   base: "./",
-  build: { emptyOutDir: true, outDir: "../dist-site" },
+  build: {
+    emptyOutDir: true,
+    modulePreload: false,
+    outDir: "../dist-site",
+  },
   plugins: [
     {
       name: "prerender",
@@ -61,6 +65,25 @@ export default defineConfig({
       generateBundle() {
         for (const { file, text } of batch.traces)
           this.emitFile({ fileName: file, source: text, type: "asset" });
+      },
+    },
+    {
+      // The page ships only what is in this repository. The build fails if a
+      // package, or a helper Vite adds by itself, ends up in the bundle.
+      name: "own-code-only",
+      generateBundle(_, bundle) {
+        const foreign = Object.values(bundle)
+          .flatMap((file) =>
+            file.type === "chunk" ? Object.keys(file.modules) : [],
+          )
+          .filter(
+            (id) =>
+              id !== `\0${RECORDED}` &&
+              (!id.startsWith(`${import.meta.dirname}/`) ||
+                id.includes("node_modules")),
+          );
+        if (foreign.length > 0)
+          this.error(`not our code: ${JSON.stringify(foreign)}`);
       },
     },
   ],
