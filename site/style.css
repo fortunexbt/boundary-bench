@@ -1629,6 +1629,17 @@ dialog h2 {
   }
 }
 
+@media (max-width: 370px) {
+  .who p {
+    display: none;
+  }
+
+  .top nav a {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
